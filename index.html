@@ -1,0 +1,501 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>REDDHYDRA | Gaming Hub</title>
+
+<style>
+:root {
+  --red: #ff1744;
+  --bg: #080808;
+  --panel: #151515;
+  --white: #fff;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--white);
+  font-family:Arial,sans-serif;
+  text-align:center;
+}
+header {
+  padding:30px 10px;
+  background:linear-gradient(135deg,#160006,#35000d,#080808);
+  border-bottom:2px solid var(--red);
+}
+h1 {
+  color:var(--red);
+  font-size:38px;
+  letter-spacing:5px;
+  text-shadow:0 0 18px var(--red);
+  margin:5px;
+}
+header p {color:#aaa;letter-spacing:3px}
+.container {max-width:700px;margin:auto;padding:15px}
+.card {
+  background:var(--panel);
+  border:1px solid var(--red);
+  border-radius:15px;
+  padding:20px;
+  margin:18px 0;
+  box-shadow:0 0 14px #ff174422;
+}
+h2 {color:var(--red)}
+button {
+  background:var(--red);
+  color:white;
+  border:0;
+  border-radius:8px;
+  padding:12px 18px;
+  margin:5px;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:active {transform:scale(.95)}
+input {
+  background:#080808;
+  color:white;
+  border:1px solid var(--red);
+  padding:12px;
+  border-radius:7px;
+  margin:5px;
+  max-width:100%;
+}
+#clock {font-size:36px;color:var(--red);font-weight:bold}
+#date,.muted {color:#999}
+.board {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:7px;
+  max-width:300px;
+  margin:20px auto;
+}
+.cell {
+  aspect-ratio:1;
+  font-size:40px;
+  padding:0;
+  background:#080808;
+  border:2px solid var(--red);
+}
+#message {min-height:25px;color:var(--red);font-weight:bold}
+canvas {
+  display:block;
+  width:100%;
+  max-width:360px;
+  margin:15px auto;
+  background:#080808;
+  border:2px solid var(--red);
+  border-radius:10px;
+  touch-action:manipulation;
+}
+#victory {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:10;
+  background:#000e;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+}
+#victory h1 {animation:pop .5s infinite alternate}
+@keyframes pop {to{transform:scale(1.12)}}
+#confetti {
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  overflow:hidden;
+}
+.piece {
+  position:absolute;
+  width:9px;
+  height:15px;
+  animation:fall 2.5s linear forwards;
+}
+@keyframes fall {
+  to {transform:translateY(105vh) rotate(700deg)}
+}
+footer {padding:25px;color:#666;font-size:12px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>REDDHYDRA</h1>
+<p>CYBER GAMING HUB</p>
+</header>
+
+<div class="container">
+
+<section class="card">
+<h2>SYSTEM CLOCK</h2>
+<div id="clock">00:00:00</div>
+<div id="date"></div>
+</section>
+
+<section class="card">
+<h2>GAMING PROFILE</h2>
+<h3>🐉 RED HYDRA</h3>
+<p class="muted">WELCOME TO YOUR GAMING WORLD</p>
+<p id="visits">Your gaming session</p>
+</section>
+
+<section class="card">
+<h2>RGB THEME CONTROL</h2>
+<p>Customize your dashboard colour</p>
+<input type="color" id="picker" value="#ff1744">
+<p id="colourText">#FF1744</p>
+<button onclick="resetColour()">RESET COLOUR</button>
+</section>
+
+<section class="card">
+<h2>TIC TAC TOE</h2>
+<input id="playerX" placeholder="Player 1 name" value="Player 1">
+<input id="playerO" placeholder="Player 2 name" value="Player 2">
+<p id="turn">Player 1's turn (X)</p>
+
+<div class="board">
+<button class="cell" onclick="play(0)"></button>
+<button class="cell" onclick="play(1)"></button>
+<button class="cell" onclick="play(2)"></button>
+<button class="cell" onclick="play(3)"></button>
+<button class="cell" onclick="play(4)"></button>
+<button class="cell" onclick="play(5)"></button>
+<button class="cell" onclick="play(6)"></button>
+<button class="cell" onclick="play(7)"></button>
+<button class="cell" onclick="play(8)"></button>
+</div>
+
+<p id="message">Let's play!</p>
+<button onclick="resetBoard()">NEW GAME</button>
+</section>
+
+<section class="card">
+<h2>FLAPPY HYDRA</h2>
+<p class="muted">Tap the game to fly!</p>
+<canvas id="game" width="360" height="420"></canvas>
+<p>Score: <b id="score">0</b></p>
+<p>Personal High Score: <b id="high">0</b></p>
+<button onclick="startGame()">START GAME</button>
+<button onclick="jump()">FLY!</button>
+</section>
+
+<section class="card">
+<h2>REACTION TEST</h2>
+<p id="reactionText">Press START and wait for green!</p>
+<button onclick="startReaction()">START</button>
+<button onclick="reactionClick()">TAP!</button>
+<p id="reactionResult"></p>
+</section>
+
+</div>
+
+<div id="victory">
+<div id="confetti"></div>
+<h1>YOU WIN!</h1>
+<h2 id="winnerName"></h2>
+<button onclick="closeVictory()">CONTINUE</button>
+</div>
+
+<footer>
+REDDHYDRA GAMING HUB<br>
+POWERED BY REDDHYDRA
+</footer>
+
+<script>
+
+// CLOCK
+function updateClock(){
+ const d=new Date();
+ document.getElementById("clock").textContent=
+ d.toLocaleTimeString();
+ document.getElementById("date").textContent=
+ d.toDateString();
+}
+setInterval(updateClock,1000);
+updateClock();
+
+// VISIT COUNTER
+let visits=Number(localStorage.getItem("rh_visits")||0)+1;
+localStorage.setItem("rh_visits",visits);
+document.getElementById("visits").textContent=
+"Gaming visits on this browser: "+visits;
+
+// RGB PICKER
+const picker=document.getElementById("picker");
+function setColour(c){
+ document.documentElement.style.setProperty("--red",c);
+ picker.value=c;
+ document.getElementById("colourText").textContent=c.toUpperCase();
+ localStorage.setItem("rh_colour",c);
+}
+picker.addEventListener("input",()=>setColour(picker.value));
+function resetColour(){setColour("#ff1744")}
+setColour(localStorage.getItem("rh_colour")||"#ff1744");
+
+// TIC TAC TOE
+let cells=["","","","","","","","",""];
+let current="X";
+let gameOver=false;
+const winningLines=[
+ [0,1,2],[3,4,5],[6,7,8],
+ [0,3,6],[1,4,7],[2,5,8],
+ [0,4,8],[2,4,6]
+];
+
+function playerName(mark){
+ return mark==="X"
+ ? document.getElementById("playerX").value||"Player 1"
+ : document.getElementById("playerO").value||"Player 2";
+}
+
+function play(i){
+ if(gameOver||cells[i])return;
+ cells[i]=current;
+ const buttons=document.querySelectorAll(".cell");
+ buttons[i].textContent=current;
+ buttons[i].style.color=current==="X"?"var(--red)":"#00d9ff";
+
+ let winner=winningLines.some(line=>
+ line.every(n=>cells[n]===current)
+ );
+
+ if(winner){
+  gameOver=true;
+  document.getElementById("message").textContent=
+  playerName(current)+" wins!";
+  showVictory(playerName(current));
+  return;
+ }
+
+ if(cells.every(Boolean)){
+  gameOver=true;
+  document.getElementById("message").textContent="IT'S A DRAW!";
+  return;
+ }
+
+ current=current==="X"?"O":"X";
+ document.getElementById("turn").textContent=
+ playerName(current)+"'s turn ("+current+")";
+}
+
+function resetBoard(){
+ cells=["","","","","","","","",""];
+ current="X";
+ gameOver=false;
+ document.querySelectorAll(".cell").forEach(b=>{
+  b.textContent="";
+  b.style.color="white";
+ });
+ document.getElementById("message").textContent="Let's play!";
+ document.getElementById("turn").textContent=
+ playerName("X")+"'s turn (X)";
+}
+
+function showVictory(name){
+ document.getElementById("winnerName").textContent=
+ name+" IS THE CHAMPION!";
+ document.getElementById("victory").style.display="flex";
+ const area=document.getElementById("confetti");
+ area.innerHTML="";
+ for(let i=0;i<75;i++){
+  let p=document.createElement("div");
+  p.className="piece";
+  p.style.left=Math.random()*100+"%";
+  p.style.top="-20px";
+  p.style.background=["#ff1744","#fff","#00d9ff","#ffcc00"][i%4];
+  p.style.animationDelay=Math.random()+"s";
+  area.appendChild(p);
+ }
+}
+function closeVictory(){
+ document.getElementById("victory").style.display="none";
+ resetBoard();
+}
+
+// REACTION TEST
+let reactionState="idle";
+let reactionStart=0;
+let reactionTimer;
+
+function startReaction(){
+ clearTimeout(reactionTimer);
+ reactionState="waiting";
+ document.getElementById("reactionText").textContent="WAIT FOR GREEN...";
+ document.getElementById("reactionText").style.color="white";
+ document.getElementById("reactionResult").textContent="";
+ reactionTimer=setTimeout(()=>{
+  reactionState="ready";
+  reactionStart=performance.now();
+  document.getElementById("reactionText").textContent="NOW! TAP!";
+  document.getElementById("reactionText").style.color="#00ff88";
+ },1500+Math.random()*3000);
+}
+
+function reactionClick(){
+ if(reactionState==="waiting"){
+  clearTimeout(reactionTimer);
+  reactionState="idle";
+  document.getElementById("reactionResult").textContent="Too early! Try again.";
+ }
+ else if(reactionState==="ready"){
+  let time=Math.round(performance.now()-reactionStart);
+  reactionState="idle";
+  document.getElementById("reactionText").textContent="TEST COMPLETE";
+  document.getElementById("reactionResult").textContent=
+  "Your reaction time: "+time+" ms";
+ }
+}
+
+// FLAPPY HYDRA
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+let birdY=200;
+let velocity=0;
+let pipes=[];
+let score=0;
+let high=Number(localStorage.getItem("rh_high")||0);
+let running=false;
+let lastPipe=0;
+let lastFrame=0;
+let animationId=0;
+
+document.getElementById("high").textContent=high;
+
+function drawGame(){
+ ctx.fillStyle="#080808";
+ ctx.fillRect(0,0,360,420);
+
+ ctx.strokeStyle="#222";
+ for(let x=0;x<360;x+=30){
+  ctx.beginPath();
+  ctx.moveTo(x,0);
+  ctx.lineTo(x,420);
+  ctx.stroke();
+ }
+
+ ctx.fillStyle="var(--red)";
+ pipes.forEach(p=>{
+  ctx.fillRect(p.x,0,45,p.top);
+  ctx.fillRect(p.x,p.top+p.gap,45,420-p.top-p.gap);
+ });
+
+ ctx.fillStyle="#ff1744";
+ ctx.beginPath();
+ ctx.arc(75,birdY,12,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle="white";
+ ctx.beginPath();
+ ctx.arc(80,birdY-4,4,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle="white";
+ ctx.font="18px Arial";
+ ctx.fillText("SCORE: "+score,12,25);
+}
+
+function startGame(){
+ if(running)return;
+ birdY=200;
+ velocity=0;
+ pipes=[];
+ score=0;
+ lastPipe=0;
+ lastFrame=0;
+ running=true;
+ document.getElementById("score").textContent=0;
+ cancelAnimationFrame(animationId);
+ animationId=requestAnimationFrame(gameLoop);
+}
+
+function jump(){
+ if(!running)startGame();
+ velocity=-5.5;
+}
+
+canvas.addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ jump();
+});
+
+function gameLoop(timestamp){
+ if(!running)return;
+
+ let delta=lastFrame?Math.min(timestamp-lastFrame,35):16;
+ lastFrame=timestamp;
+ let step=delta/16.67;
+
+ velocity+=0.28*step;
+ birdY+=velocity*step;
+
+ if(timestamp-lastPipe>1450){
+  pipes.push({
+   x:360,
+   top:65+Math.random()*180,
+   gap:135,
+   scored:false
+  });
+  lastPipe=timestamp;
+ }
+
+ for(const p of pipes){
+  p.x-=2.5*step;
+
+  if(!p.scored&&p.x+45<75){
+   p.scored=true;
+   score++;
+   document.getElementById("score").textContent=score;
+
+   if(score>high){
+    high=score;
+    localStorage.setItem("rh_high",high);
+    document.getElementById("high").textContent=high;
+   }
+  }
+
+  let horizontal=85>p.x&&65<p.x+45;
+  let vertical=birdY-10<p.top||birdY+10>p.top+p.gap;
+  if(horizontal&&vertical){
+   endGame();
+   return;
+  }
+ }
+
+ pipes=pipes.filter(p=>p.x>-50);
+
+ if(birdY>410||birdY<10){
+  endGame();
+  return;
+ }
+
+ drawGame();
+ if(running)animationId=requestAnimationFrame(gameLoop);
+}
+
+function endGame(){
+ if(!running)return;
+ running=false;
+ cancelAnimationFrame(animationId);
+ drawGame();
+ ctx.textAlign="center";
+ ctx.fillStyle="#ff1744";
+ ctx.font="bold 28px Arial";
+ ctx.fillText("GAME OVER",180,190);
+ ctx.fillStyle="white";
+ ctx.font="17px Arial";
+ ctx.fillText("Score: "+score,180,225);
+ ctx.fillText("Tap START GAME to retry",180,255);
+ ctx.textAlign="left";
+}
+
+drawGame();
+</script>
+
+</body>
+</html>
